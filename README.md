@@ -53,15 +53,21 @@ finished work is never repeated — the log shows exactly where it resumed.
 npm install
 npm run demo        # 3 passes against sample-service, offline echo model
 npm test
-# Real night shift (6h+, pass every 15 min):
-OMEGA_MODEL=ollama:qwen2.5:3b TIRION_ENABLED=1 \
-SONAR_TOKEN=... SONAR_PROJECT_KEY=... \
-node src/shift.mjs --passes 24 --interval-ms 900000 --target /path/to/repo
+# Real night shift (6h+, pass every 15 min, heartbeat log every minute):
+export GOOGLE_API_KEY=...   # Gemini key; never committed
+OMEGA_MODEL=google:gemini-3.1-flash-lite TIRION_ENABLED=1 \
+SONAR_PROJECT_KEY=Bharathsirikonda_sonar-sweep \
+node src/shift.mjs --fresh --passes 25 --interval-ms 900000 --target sample-service
 ```
 
 - No keys? It still runs: Omega's echo provider + local scanner +
   mechanical safe-fixes, every substitution **labelled in the log**.
-- With keys: real SonarQube issues in, Tirion fixes, gate verdict out.
+- With a Gemini key: Omega crew on a real model, Surgeon hands every fix
+  to Tirion (google provider profile reading `GOOGLE_API_KEY` from the
+  environment), Gatekeeper checks target tests + the SonarQube Cloud
+  quality gate (public project, readable without a token).
+- `--fresh` archives the previous run's state/log/target copy under
+  `runs/archive-<timestamp>/` before starting clean.
 - Pull-the-plug drill: `PAUSE_FOR_DRILL=1 npm run demo`, Ctrl+C, rerun.
 
 ## Morning report
