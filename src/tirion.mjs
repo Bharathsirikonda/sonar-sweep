@@ -21,6 +21,7 @@ export async function tirionFix(issue, targetDir, env = process.env) {
     `File: ${issue.file}, line ${issue.line}: ${issue.snippet}`,
     `Keep behaviour identical, run the tests, and stop if the fix is not safe.`,
     `Work only inside the current directory; never edit files outside it.`,
+    `Do not run git add or git commit; leave the change uncommitted.`,
   ].join("\n");
   const { stdout } = await run(
     bin,
