@@ -6,6 +6,7 @@
 import { cpSync, existsSync, writeFileSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { parseArgs } from "./args.mjs";
 import { scanTarget, applySafeFix } from "./scanner.mjs";
 import { sonarConfigured, fetchSonarIssues, fetchQualityGate } from "./sonar.mjs";
 import { tirionConfigured, tirionFix } from "./tirion.mjs";
@@ -14,12 +15,7 @@ import { loadState, saveState, logEvent } from "./state.mjs";
 import { buildReport, renderMarkdown, renderHtml } from "./report.mjs";
 
 const run = promisify(execFile);
-const args = Object.fromEntries(
-  process.argv.slice(2).join(" ").match(/--[\w-]+ [^ ]+/g)?.map((s) => {
-    const [k, v] = s.split(" ");
-    return [k.slice(2), v];
-  }) || [],
-);
+const args = parseArgs(process.argv.slice(2));
 const TARGET = args.target || "sample-service";
 const WORK = "runs/target-work";
 const PASSES = Number(args.passes || 24);
