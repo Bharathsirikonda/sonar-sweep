@@ -95,7 +95,7 @@ async function main() {
   const state = loadState(STATE);
   if (tirionConfigured()) {
     for (const [key, entry] of Object.entries(state.failed)) {
-      if (entry.why && /needs Tirion|Tirion not configured/.test(entry.why)) {
+      if (entry.why && /needs Tirion|Tirion not configured|Command failed: .*tirion|Tirion fix failed/.test(entry.why)) {
         delete state.failed[key];
       }
     }
@@ -108,7 +108,7 @@ async function main() {
     state.passes += 1;
     if (tirionConfigured()) {
       for (const [key, entry] of Object.entries(state.failed)) {
-        if (entry.why && /needs Tirion|Tirion not configured/.test(entry.why)) {
+        if (entry.why && /needs Tirion|Tirion not configured|Command failed: .*tirion|Tirion fix failed/.test(entry.why)) {
           delete state.failed[key];
         }
       }
