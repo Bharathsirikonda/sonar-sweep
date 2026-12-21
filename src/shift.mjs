@@ -3,7 +3,7 @@
 // Tirion (mechanical safe-fixes only when Tirion is not configured, logged
 // as such) -> Gatekeeper runs target tests -> checkpoint -> repeat.
 // State is saved after every issue: kill it, restart it, nothing repeats.
-import { cpSync, existsSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, writeFileSync, mkdirSync, renameSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { parseArgs } from "./args.mjs";
@@ -15,6 +15,26 @@ import { loadState, saveState, logEvent } from "./state.mjs";
 import { buildReport, renderMarkdown, renderHtml } from "./report.mjs";
 
 const run = promisify(execFile);
+
+function handleFresh() {
+  if (process.argv.includes("--fresh")) {
+    const timestamp = new Date().toISOString().replace(/:/g, "-");
+    const archiveDir = `runs/archive-${timestamp}`;
+    let moved = false;
+    for (const p of ["runs/state.json", "runs/shift.jsonl", "runs/target-work"]) {
+      if (existsSync(p)) {
+        if (!moved) {
+          mkdirSync(archiveDir, { recursive: true });
+          moved = true;
+        }
+        renameSync(p, `${archiveDir}/${p.split("/").pop()}`);
+      }
+    }
+  }
+}
+
+handleFresh();
+
 const args = parseArgs(process.argv.slice(2));
 const TARGET = args.target || "sample-service";
 const WORK = "runs/target-work";
@@ -25,16 +45,22 @@ const LOG = "runs/shift.jsonl";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function gateCheck() {
-  if (sonarConfigured()) {
-    try { return `sonarqube:${await fetchQualityGate()}`; }
-    catch (e) { return `sonarqube:error:${e.message}`; }
-  }
+  let testResult = "target-tests:pass";
   try {
     await run("node", ["--test", `${WORK}/test/*.test.mjs`], { timeout: 120000 });
-    return "target-tests:pass";
   } catch {
-    return "target-tests:fail";
+    testResult = "target-tests:fail";
   }
+
+  if (sonarConfigured()) {
+    try {
+      const gate = await fetchQualityGate();
+      return `${testResult}+sonarqube:${gate}`;
+    } catch (e) {
+      return `${testResult}+sonarqube:error:${e.message}`;
+    }
+  }
+  return testResult;
 }
 
 async function fixOne(issue, state) {
@@ -52,38 +78,80 @@ async function fixOne(issue, state) {
   throw new Error("needs Tirion: no safe mechanical fix for this rule");
 }
 
+async function heartbeatSleep(intervalMs, pass) {
+  let remaining = intervalMs;
+  const slice = 60 * 1000;
+  while (remaining > 0) {
+    const sleepTime = Math.min(remaining, slice);
+    await sleep(sleepTime);
+    remaining -= sleepTime;
+    logEvent(LOG, { event: "heartbeat", pass, nextPassInMs: remaining });
+    if (remaining <= 0) break;
+  }
+}
+
 async function main() {
   if (!existsSync(WORK)) cpSync(TARGET, WORK, { recursive: true });
   const state = loadState(STATE);
+  if (tirionConfigured()) {
+    for (const [key, entry] of Object.entries(state.failed)) {
+      if (entry.why && /needs Tirion|Tirion not configured/.test(entry.why)) {
+        delete state.failed[key];
+      }
+    }
+  }
   const crew = buildCrew();
   logEvent(LOG, { event: "shift_start", target: TARGET, resumed: state.passes > 0,
     sonar: sonarConfigured(), tirion: tirionConfigured(), model: process.env.OMEGA_MODEL || "echo" });
 
   for (let pass = 0; pass < PASSES; pass++) {
     state.passes += 1;
-    const issues = sonarConfigured() ? await fetchSonarIssues() : scanTarget(WORK);
+    if (tirionConfigured()) {
+      for (const [key, entry] of Object.entries(state.failed)) {
+        if (entry.why && /needs Tirion|Tirion not configured/.test(entry.why)) {
+          delete state.failed[key];
+        }
+      }
+    }
+    const issues = (process.env.SONAR_ISSUES === "1" && sonarConfigured()) ? await fetchSonarIssues() : scanTarget(WORK);
+    if (sonarConfigured()) {
+      try {
+        const gate = await fetchQualityGate();
+        const openIssuesCount = (await fetchSonarIssues()).length;
+        logEvent(LOG, { event: "sonar_snapshot", gate, open: openIssuesCount });
+      } catch (e) {
+        logEvent(LOG, { event: "sonar_snapshot_error", error: e.message });
+      }
+    }
     if (state.baseline === null) state.baseline = issues.length;
     const open = issues.filter((i) => !state.done[i.key] && !state.failed[i.key]);
     logEvent(LOG, { event: "pass_start", pass: state.passes, open: open.length, total: issues.length });
     process.stdout.write(`[pass ${state.passes}] ${open.length} open issues\n`);
 
+    let sonarqubeGateForEvidence = "";
+    if (sonarConfigured()) {
+      try {
+        sonarqubeGateForEvidence = await fetchQualityGate();
+      } catch {}
+    }
     const crewLog = await runCrewPass(crew, {
       repo: TARGET,
       findings: open.slice(0, 10).map((i) => `${i.rule} ${i.file}:${i.line}`).join("; ") || "none",
-      evidence: `open=${open.length} done=${Object.keys(state.done).length}`,
+      evidence: `open=${open.length} done=${Object.keys(state.done).length}${sonarqubeGateForEvidence ? `, sonarqube_gate=${sonarqubeGateForEvidence}` : ""}`,
     });
     logEvent(LOG, { event: "crew_pass", tasks: crewLog });
 
     for (const stale of open) {
-      const fresh = sonarConfigured() ? stale
+      const fresh = (process.env.SONAR_ISSUES === "1" && sonarConfigured()) ? stale
         : scanTarget(WORK).find((i) => i.rule === stale.rule && i.file === stale.file
             && i.snippet === stale.snippet && !state.done[i.key]);
       const issue = fresh || stale;
       try {
-        if (!fresh && !sonarConfigured()) throw new Error("already gone on rescan");
+        if (!fresh && !(process.env.SONAR_ISSUES === "1" && sonarConfigured())) throw new Error("already gone on rescan");
         const how = await fixOne(issue, state);
         const gate = await gateCheck();
-        if (gate.endsWith(":fail")) throw new Error(`gate failed (${gate})`);
+        const hasFail = gate.includes("target-tests:fail") || gate.includes("sonarqube:ERROR");
+        if (hasFail) throw new Error(`gate failed (${gate})`);
         state.done[issue.key] = { ...issue, how: `${how}; gate ${gate}`, at: new Date().toISOString() };
         logEvent(LOG, { event: "issue_fixed", key: issue.key, how, gate });
         process.stdout.write(`  fixed ${issue.rule} ${issue.file}:${issue.line}\n`);
@@ -100,7 +168,7 @@ async function main() {
       }
     }
     saveState(STATE, state);
-    if (pass < PASSES - 1) await sleep(INTERVAL);
+    if (pass < PASSES - 1) await heartbeatSleep(INTERVAL, state.passes);
   }
 
   const report = buildReport(state, LOG);

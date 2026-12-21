@@ -3,12 +3,16 @@
 const BASE = "https://sonarcloud.io";
 
 export function sonarConfigured(env = process.env) {
-  return Boolean(env.SONAR_TOKEN && env.SONAR_PROJECT_KEY);
+  return Boolean(env.SONAR_PROJECT_KEY);
 }
 
 async function sonarGet(path, env) {
-  const auth = Buffer.from(`${env.SONAR_TOKEN}:`).toString("base64");
-  const res = await fetch(`${BASE}${path}`, { headers: { Authorization: `Basic ${auth}` } });
+  const headers = {};
+  if (env.SONAR_TOKEN) {
+    const auth = Buffer.from(`${env.SONAR_TOKEN}:`).toString("base64");
+    headers.Authorization = `Basic ${auth}`;
+  }
+  const res = await fetch(`${BASE}${path}`, { headers });
   if (!res.ok) throw new Error(`SonarQube ${path} -> HTTP ${res.status}`);
   return res.json();
 }

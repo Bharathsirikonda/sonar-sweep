@@ -2,6 +2,9 @@
 // `tirion --prompt ... --format jsonl` (Omega cookbook recipe 52 pattern).
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { homedir } from "node:os";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 const run = promisify(execFile);
 
@@ -10,7 +13,8 @@ export function tirionConfigured(env = process.env) {
 }
 
 export async function tirionFix(issue, targetDir, env = process.env) {
-  const bin = env.TIRION_BIN || "tirion";
+  const defaultBin = join(homedir(), ".local", "bin", "tirion");
+  const bin = env.TIRION_BIN || (existsSync(defaultBin) ? defaultBin : "tirion");
   const prompt = [
     `Fix exactly one SonarQube issue and nothing else.`,
     `Rule: ${issue.rule} (${issue.name})`,
@@ -21,7 +25,7 @@ export async function tirionFix(issue, targetDir, env = process.env) {
     bin,
     ["--cd", targetDir, "--prompt", prompt, "--format", "jsonl",
      "--prompt-permission-mode", "allow-and-record"],
-    { timeout: 10 * 60 * 1000, maxBuffer: 16 * 1024 * 1024 },
+    { timeout: 10 * 60 * 1000, maxBuffer: 16 * 1024 * 1024, env },
   );
   const events = stdout.split("\n").filter(Boolean).length;
   return { events, tail: stdout.slice(-500) };

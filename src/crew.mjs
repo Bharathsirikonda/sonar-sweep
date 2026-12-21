@@ -49,5 +49,10 @@ export function buildCrew(env = process.env) {
 
 export async function runCrewPass(crew, inputs) {
   const result = await crew.kickoff(inputs);
-  return result.tasks.map((t) => ({ task: t.id, agent: t.agentId, attempts: t.attempts }));
+  return result.tasks.map((t) => ({
+    task: t.id,
+    agent: t.agentId,
+    attempts: t.attempts,
+    output: String(t.output ?? "").slice(0, 300),
+  }));
 }
