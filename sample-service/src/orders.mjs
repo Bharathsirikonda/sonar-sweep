@@ -14,6 +14,5 @@ export function total(items) {
 
 export function label(order) {
   var prefix = "ORDER";
-  console.log("labelling", order.id);
   return `${prefix}-${order.id}`;
 }
