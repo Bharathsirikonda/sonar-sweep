@@ -1,8 +1,6 @@
-var MAX_NAME = 40;
-const DEBUG_FLAG = true;
+const MAX_NAME = 40;
 
 export function displayName(user) {
-  console.log("name for", user.id);
   return user.name.slice(0, MAX_NAME).trim();
 }
 
