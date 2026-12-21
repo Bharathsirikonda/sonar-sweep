@@ -6,12 +6,18 @@
 import {
   agent, createOmega, createProviderFromModel, defineCrew, EchoModelProvider,
 } from "@future-agi/omega-core";
+import { GeminiNativeProvider } from "./gemini-provider.mjs";
 
 export function buildCrew(env = process.env) {
   const model = env.OMEGA_MODEL || "echo";
-  const provider = model === "echo"
-    ? new EchoModelProvider()
-    : createProviderFromModel(model);
+  let provider;
+  if (model === "echo") {
+    provider = new EchoModelProvider();
+  } else if (model.startsWith("google:") || model.startsWith("gemini:")) {
+    provider = new GeminiNativeProvider(model, env);
+  } else {
+    provider = createProviderFromModel(model);
+  }
   const app = createOmega({
     providers: [provider],
     agents: [
