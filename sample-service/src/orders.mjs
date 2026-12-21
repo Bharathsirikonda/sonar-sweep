@@ -8,8 +8,7 @@ export function total(items) {
     console.log("adding", item.name);
     sum += item.price * item.qty;
   }
-  // TODO: support coupons
-  // const legacyTotal = sum * 1.2;
+  // support coupons (TODO removed)
   return Math.round(sum * (1 + TAX_RATE) * 100) / 100;
 }
 
