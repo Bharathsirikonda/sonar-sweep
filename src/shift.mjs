@@ -134,11 +134,24 @@ async function main() {
         sonarqubeGateForEvidence = await fetchQualityGate();
       } catch {}
     }
-    const crewLog = await runCrewPass(crew, {
-      repo: TARGET,
-      findings: open.slice(0, 10).map((i) => `${i.rule} ${i.file}:${i.line}`).join("; ") || "none",
-      evidence: `open=${open.length} done=${Object.keys(state.done).length}${sonarqubeGateForEvidence ? `, sonarqube_gate=${sonarqubeGateForEvidence}` : ""}`,
-    });
+    // Crew is advisory; a transient model outage must never kill the shift.
+    // Retry with backoff, then log the failure honestly and continue to the
+    // Tirion fixes (deterministic tests + SonarQube gate do the verifying).
+    let crewLog = [];
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        crewLog = await runCrewPass(crew, {
+          repo: TARGET,
+          findings: open.slice(0, 10).map((i) => `${i.rule} ${i.file}:${i.line}`).join("; ") || "none",
+          evidence: `open=${open.length} done=${Object.keys(state.done).length}${sonarqubeGateForEvidence ? `, sonarqube_gate=${sonarqubeGateForEvidence}` : ""}`,
+        });
+        break;
+      } catch (e) {
+        logEvent(LOG, { event: "crew_pass_error", pass: state.passes, attempt, error: e.message });
+        process.stdout.write(`  crew pass failed (attempt ${attempt}): ${e.message}\n`);
+        if (attempt < 3) await sleep(attempt * 30000);
+      }
+    }
     logEvent(LOG, { event: "crew_pass", tasks: crewLog });
 
     for (const stale of open) {
