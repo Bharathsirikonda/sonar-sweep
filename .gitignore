@@ -3,3 +3,4 @@ node_modules/
 runs/*.jsonl
 runs/state*.json
 runs/target-work/
+__pycache__/
