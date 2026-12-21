@@ -5,16 +5,88 @@ h1{font-size:28px}.card{background:#141b33;border:1px solid #26315c;border-radiu
 .big{font-size:40px;font-weight:700}.grid{display:flex;gap:16px;flex-wrap:wrap}.grid .card{flex:1;min-width:150px;text-align:center}
 code{color:#ffd479}li{margin:6px 0}.muted{color:#9aa7c7}</style></head><body>
 <h1>🌙 Morning report — Sonar Sweep night crew</h1>
-<p class="muted">Shift 2026-12-20T17:51:28.825Z → 2026-12-20T17:51:38.430Z · 0.00h unattended</p>
+<p class="muted">Shift 2026-12-21T06:50:34.255Z → 2026-12-21T06:51:23.862Z · 0.01h unattended</p>
 <div class="grid">
-<div class="card"><div class="big">13 → 5</div>issues</div>
-<div class="card"><div class="big">8</div>fixed &amp; verified</div>
-<div class="card"><div class="big">5</div>needs a human</div>
-<div class="card"><div class="big">~200m</div>saved (est.)</div>
+<div class="card"><div class="big">12 → 12</div>issues</div>
+<div class="card"><div class="big">0</div>fixed &amp; verified</div>
+<div class="card"><div class="big">12</div>needs a human</div>
+<div class="card"><div class="big">~0m</div>saved (est.)</div>
 </div>
-<div class="card"><h2>✅ Fixed while you slept</h2><ul><li>✅ <code>javascript:S3504</code> src/orders.mjs:3 — mechanical safe-fix (var-to-let); Tirion not configured yet; gate target-tests:pass</li><li>✅ <code>javascript:S3504</code> src/orders.mjs:7 — mechanical safe-fix (var-to-let); Tirion not configured yet; gate target-tests:pass</li><li>✅ <code>javascript:S106</code> src/orders.mjs:9 — mechanical safe-fix (drop-console); Tirion not configured yet; gate target-tests:pass</li><li>✅ <code>javascript:S3504</code> src/orders.mjs:17 — mechanical safe-fix (var-to-let); Tirion not configured yet; gate target-tests:pass</li><li>✅ <code>javascript:S106</code> src/orders.mjs:18 — mechanical safe-fix (drop-console); Tirion not configured yet; gate target-tests:pass</li><li>✅ <code>javascript:S3504</code> src/users.mjs:1 — mechanical safe-fix (var-to-let); Tirion not configured yet; gate target-tests:pass</li><li>✅ <code>javascript:S106</code> src/users.mjs:5 — mechanical safe-fix (drop-console); Tirion not configured yet; gate target-tests:pass</li><li>✅ <code>javascript:S3504</code> src/users.mjs:10 — mechanical safe-fix (var-to-let); Tirion not configured yet; gate target-tests:pass</li></ul></div>
-<div class="card"><h2>⚠️ Needs your eyes</h2><ul><li>⚠️ <code>javascript:S1481</code> src/orders.mjs:4 — needs Tirion: no safe mechanical fix for this rule</li><li>⚠️ <code>javascript:S1135</code> src/orders.mjs:11 — needs Tirion: no safe mechanical fix for this rule</li><li>⚠️ <code>javascript:S125</code> src/orders.mjs:12 — needs Tirion: no safe mechanical fix for this rule</li><li>⚠️ <code>javascript:S1481</code> src/users.mjs:2 — needs Tirion: no safe mechanical fix for this rule</li><li>⚠️ <code>javascript:S1135</code> src/users.mjs:8 — needs Tirion: no safe mechanical fix for this rule</li></ul></div>
+<div class="card"><h2>✅ Fixed while you slept</h2><ul><li>Nothing yet — honestly.</li></ul></div>
+<div class="card"><h2>⚠️ Needs your eyes</h2><ul><li>⚠️ <code>javascript:S3504</code> src/orders.mjs:3 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S3504 (var should be let/const)
+File: src/orders.mjs, line 3: var TAX_RATE = 0.18;
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S3504</code> src/orders.mjs:6 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S3504 (var should be let/const)
+File: src/orders.mjs, line 6: var sum = 0;
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S106</code> src/orders.mjs:8 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S106 (console.log left in code)
+File: src/orders.mjs, line 8: console.log(&quot;adding&quot;, item.name);
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S1135</code> src/orders.mjs:11 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S1135 (TODO comment)
+File: src/orders.mjs, line 11: // TODO: support coupons
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S125</code> src/orders.mjs:12 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S125 (commented-out code)
+File: src/orders.mjs, line 12: // const legacyTotal = sum * 1.2;
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S3504</code> src/orders.mjs:17 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S3504 (var should be let/const)
+File: src/orders.mjs, line 17: var prefix = &quot;ORDER&quot;;
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S106</code> src/orders.mjs:18 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S106 (console.log left in code)
+File: src/orders.mjs, line 18: console.log(&quot;labelling&quot;, order.id);
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S3504</code> src/users.mjs:1 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S3504 (var should be let/const)
+File: src/users.mjs, line 1: var MAX_NAME = 40;
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S1481</code> src/users.mjs:2 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S1481 (unused local variable)
+File: src/users.mjs, line 2: DEBUG_FLAG
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S106</code> src/users.mjs:5 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S106 (console.log left in code)
+File: src/users.mjs, line 5: console.log(&quot;name for&quot;, user.id);
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S1135</code> src/users.mjs:9 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S1135 (TODO comment)
+File: src/users.mjs, line 9: // TODO: avatar fallback
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li><li>⚠️ <code>javascript:S3504</code> src/users.mjs:11 — Command failed: /home/hatch/.local/bin/tirion --cd runs/target-work --prompt Fix exactly one SonarQube issue and nothing else.
+Rule: javascript:S3504 (var should be let/const)
+File: src/users.mjs, line 11: var parts = user.name.split(&quot; &quot;);
+Keep behaviour identical, run the tests, and stop if the fix is not safe. --format jsonl --prompt-permission-mode allow-and-record
+error: other accounts can rename or replace ~/.tirion/workspaces because they can write to ~, so Tirion does not keep its files there
+  next: run `chmod go-w /home/hatch`
+</li></ul></div>
 <div class="card"><h2>🔌 Pull-the-plug proof</h2>
-<p>Every finished issue is checkpointed before the next starts. Kill it mid-shift, restart, and finished work is never repeated. 20 timestamped events in the run log.</p>
+<p>Every finished issue is checkpointed before the next starts. Kill it mid-shift, restart, and finished work is never repeated. 25 timestamped events in the run log.</p>
 <p class="muted">Built with Tirion (Sonar) · Run on Omega (Future AGI) · Gated by SonarQube</p></div>
 </body></html>

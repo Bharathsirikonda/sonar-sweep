@@ -1,7 +1,6 @@
 // Order pricing for the demo shop. Deliberately debt-ridden: this is the
 // patient the night crew operates on.
 var TAX_RATE = 0.18;
-const UNUSED_DISCOUNT = 0.5;
 
 export function total(items) {
   var sum = 0;
