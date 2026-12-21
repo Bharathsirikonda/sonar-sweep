@@ -20,10 +20,12 @@ export async function tirionFix(issue, targetDir, env = process.env) {
     `Rule: ${issue.rule} (${issue.name})`,
     `File: ${issue.file}, line ${issue.line}: ${issue.snippet}`,
     `Keep behaviour identical, run the tests, and stop if the fix is not safe.`,
+    `Work only inside the current directory; never edit files outside it.`,
   ].join("\n");
   const { stdout } = await run(
     bin,
-    ["--cd", targetDir, "--prompt", prompt, "--format", "jsonl",
+    ["--cd", targetDir, "--mode", "build", "--access", "workspace",
+     "--prompt", prompt, "--format", "jsonl",
      "--prompt-permission-mode", "allow-and-record"],
     { timeout: 10 * 60 * 1000, maxBuffer: 16 * 1024 * 1024, env },
   );
