@@ -42,10 +42,12 @@ finished work is never repeated — the log shows exactly where it resumed.
 
 ## Measured outcome (demo patient)
 
-`sample-service/` is seeded with 13 Sonar-style issues. One shift:
-**13 → 5 issues, 8 fixed & test-verified, 5 honestly deferred** to Tirion
-(unused vars, TODOs, commented-out code — judgement calls, not codemods),
-~200 maintainer-minutes saved (est. 25 min/issue).
+`sample-service/` is seeded with 13 Sonar-style issues. One unattended
+6.55-hour shift: **13 → 1 remaining, 12 fixed & test-verified** through
+Tirion, every fix gated by tests + SonarQube quality gate OK, 1 honestly
+flagged for a human (already gone on rescan), ~300 maintainer-minutes
+saved (est. 25 min/issue). Full evidence: `runs/shift.jsonl` +
+`runs/morning-report.md`.
 
 ## Run it
 
